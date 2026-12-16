@@ -1118,7 +1118,8 @@ a:focus-visible {
 
 .landmark-picker__tools {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
   width: 100%;
   max-width: 360px;
@@ -2276,4 +2277,32 @@ a:focus-visible {
 
 .game-fragments .fragment-card {
   -webkit-touch-callout: none;
+}
+
+/* Play header: the title and the timer share one row */
+.play-header--row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.play-header .play-title {
+  margin-bottom: 0;
+}
+
+.play-header__time {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.play-header__time-label {
+  font-size: 11px;
+}
+
+.play-header__time-value {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
 }

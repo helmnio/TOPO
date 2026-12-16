@@ -1506,4 +1506,29 @@
       transparent 3px 7px
     );
   }
+
+  /* Play header: title left, timer right, one ruled row */
+  .play-header {
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .play-header .play-title {
+    margin-bottom: 0;
+  }
+
+  .play-header__time-label {
+    font-family: var(--font-caps);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+  }
+
+  .play-header__time-value {
+    font-family: var(--font-num);
+    font-size: 22px;
+    letter-spacing: 0;
+    line-height: 1;
+  }
 }
