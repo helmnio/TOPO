@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     title: '3 · Match',
-    text: 'Overlaps must agree. A red outline shows a clash. Then add the symbols.',
+    text: 'Where fragments overlap, colours must agree. A red outline shows a clash. Symbols travel with their fragments, and each must land on its own square.',
   },
 ];
 
@@ -31,7 +31,7 @@ function Example() {
             <h1 className="play-title">Learn TOPO</h1>
 
             <p className="panel-copy">
-              Rebuild the map from overlapping fragments.
+              Rebuild the map from overlapping fragments. Get every fragment in the right place and the puzzle is solved.
             </p>
           </header>
 
@@ -52,7 +52,8 @@ function Example() {
 
           <p className="learn-gestures">
             Rotate with the button, a double-tap or a two-finger twist. Drag a
-            piece off the map to remove it.
+            piece off the map to remove it. There is no Submit: the map
+            completes itself the moment every fragment and symbol is right.
           </p>
 
           <div className="learn-cta">

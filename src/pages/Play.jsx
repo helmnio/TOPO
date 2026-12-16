@@ -1616,7 +1616,7 @@ const streakAverageTime =
     <div className="page page--play">
       <div className="page__inner">
         <main className="play-shell play-shell--game">
-          <header className="play-header">
+          <header className="play-header play-header--row">
             <p className="eyebrow">
               {isDailyMode ? 'Daily Puzzle' : 'Random Puzzle'}
             </p>
@@ -1624,6 +1624,13 @@ const streakAverageTime =
             <h1 className="play-title">
               {isDailyMode ? 'Today’s TOPO' : 'Test Topo'}
             </h1>
+
+            {!hasClosedResults && !(isSolved || isSubmitted) && (
+              <div className="play-header__time">
+                <span className="play-header__time-label">Time</span>
+                <strong className="play-header__time-value">{timerLabel}</strong>
+              </div>
+            )}
           </header>
 
           <div
@@ -1689,34 +1696,6 @@ const streakAverageTime =
               </div>
             )}
 
-            {!hasClosedResults && !(isSolved || isSubmitted) && (
-              <div className="game-status-row">
-                <div className="game-status-pill game-status-pill--time">
-                  <span className="game-status-pill__label">Time</span>
-
-                  <strong className="game-status-pill__value">
-                    {timerLabel}
-                  </strong>
-                </div>
-
-              </div>
-            )}
-
-            {!isLocked && (
-              <div className="game-actions">
-                <button
-                  type="button"
-                  className={`button button--secondary button--small ${
-                    isLocked ? 'is-disabled' : ''
-                  }`}
-                  disabled={isLocked}
-                  onClick={handleClearRequest}
-                >
-                  Clear
-                </button>
-              </div>
-            )}
-
             {ENABLE_TEST_FEATURES && !isLocked && !isDailyMode && (
               <div className="dev-tools-inline">
                 <input
@@ -1774,6 +1753,23 @@ const streakAverageTime =
                     </span>
                     Remove
                   </button>
+
+                  {!isLocked && (
+                    <button
+                      type="button"
+                      className="landmark-picker__tool"
+                      onClick={handleClearRequest}
+                      aria-label="Clear the whole map"
+                    >
+                      <span
+                        className="material-symbols-outlined"
+                        aria-hidden="true"
+                      >
+                        restart_alt
+                      </span>
+                      Clear
+                    </button>
+                  )}
                 </div>
               </div>
             )}

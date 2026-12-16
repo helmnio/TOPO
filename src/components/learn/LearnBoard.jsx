@@ -11,6 +11,8 @@ import {
   getCentredPlacement,
   getConflictCells,
   getRotatedPlacement,
+  isMapSolved,
+  paintPlacementLandmarks,
   paintPlacements,
 } from '../../utils/placements';
 import {
@@ -72,10 +74,6 @@ function LearnBoard() {
   const [isRemoveZone, setIsRemoveZone] = useState(false);
   const [twistAngle, setTwistAngle] = useState(null);
   const [spin, setSpin] = useState({ id: null, from: 0, n: 0 });
-  const [armedId, setArmedId] = useState(null);
-  const [mapLandmarks, setMapLandmarks] = useState(() =>
-    Array(TOTAL_CELLS).fill(null)
-  );
   const [revealedHintIds, setRevealedHintIds] = useState([]);
   const [order, setOrder] = useState(() => fragments.map((item) => item.id));
   const placedIdsRef = useRef(new Set());
@@ -114,9 +112,14 @@ function LearnBoard() {
   const activeMatrix = useMemo(
     () =>
       activeFragment
-        ? buildFragmentCellMatrix(activeFragment, answer, [], activeRotation)
+        ? buildFragmentCellMatrix(
+            activeFragment,
+            answer,
+            visibleLandmarks,
+            activeRotation
+          )
         : null,
-    [activeFragment, answer, activeRotation]
+    [activeFragment, answer, activeRotation, visibleLandmarks]
   );
   const activePlaced = placements.find((entry) => entry.id === activeId) || null;
   const activePosition = useMemo(
@@ -162,6 +165,22 @@ function LearnBoard() {
 
     return conflicts;
   }, [activeMatrix, activePosition, displayCells]);
+
+  // Symbols ride on their fragments and show wherever one is placed.
+  const symbolCells = useMemo(
+    () =>
+      paintPlacementLandmarks(
+        placements.filter((entry) => entry.id !== activeId),
+        fragments,
+        answer,
+        visibleLandmarks
+      ),
+    [placements, activeId, fragments, answer, visibleLandmarks]
+  );
+  const isSolved = useMemo(
+    () => isMapSolved(placements, fragments, answer, landmarks),
+    [placements, fragments, answer, landmarks]
+  );
 
   const commit = (keepSelected = false) => {
     if (!activeFragment || !activePosition) return;
@@ -218,8 +237,6 @@ function LearnBoard() {
 
     if (activeId && activeId !== fragmentId) commit();
 
-    setArmedId(null);
-
     const existing = placements.find((entry) => entry.id === fragmentId);
     const rotation = existing ? existing.rotation : rotations[fragmentId] || 0;
     const matrix = buildFragmentCellMatrix(item, answer, [], rotation);
@@ -268,7 +285,6 @@ function LearnBoard() {
 
     if (fragmentId !== activeId) {
       if (activeId) commit();
-      setArmedId(null);
       setActiveId(fragmentId);
     }
 
@@ -300,17 +316,6 @@ function LearnBoard() {
       if (owner && owner.id !== activeId) activate(owner.id);
       else commit();
 
-      return;
-    }
-
-    if (armedId) {
-      setMapLandmarks((current) =>
-        current.map((value, cellIndex) => {
-          if (cellIndex === index) return armedId;
-          return value === armedId ? null : value;
-        })
-      );
-      setArmedId(null);
       return;
     }
 
@@ -553,24 +558,15 @@ function LearnBoard() {
 
   const completeMap = () => {
     setActiveId(null);
-    setArmedId(null);
     setRotations(Object.fromEntries(fragments.map((item) => [item.id, 0])));
     setPlacements(fragments.map(getCorrectEntry));
     setRevealedHintIds(hintLandmarks.map((landmark) => landmark.id));
-    setMapLandmarks(
-      landmarks.reduce((next, landmark) => {
-        next[landmark.answerIndex] = landmark.id;
-        return next;
-      }, Array(TOTAL_CELLS).fill(null))
-    );
   };
 
   const resetMap = () => {
     setActiveId(null);
-    setArmedId(null);
     setPlacements([]);
     setRotations(getTestFragmentRotations(puzzle));
-    setMapLandmarks(Array(TOTAL_CELLS).fill(null));
     setRevealedHintIds([]);
   };
 
@@ -582,11 +578,11 @@ function LearnBoard() {
     setRevealedHintIds(next ? [...revealedHintIds, next.id] : []);
   };
 
-  const coach = activeFragment
+  const coach = isSolved
+    ? 'Solved! Every fragment and symbol lines up. In the real game the map locks and your time is saved.'
+    : activeFragment
     ? 'Drag it into place. Rotate it, then tap empty space to drop it.'
-    : armedId
-      ? 'Now tap the map square this symbol belongs on.'
-      : placements.length
+    : placements.length
         ? 'Tap a placed piece to pick it up again, or tap another fragment.'
         : 'Tap a fragment to load it onto the map.';
 
@@ -601,36 +597,6 @@ function LearnBoard() {
       </p>
 
       <div className="landmark-picker">
-        <span className="landmark-picker__label">Map symbols</span>
-
-        <div className="landmark-picker__controls">
-          <div className="landmark-palette" aria-label="Map symbols">
-            {landmarks.map((landmark) => (
-              <button
-                key={landmark.id}
-                type="button"
-                className={`landmark-palette__item ${
-                  mapLandmarks.includes(landmark.id) ? 'is-placed' : ''
-                } ${armedId === landmark.id ? 'is-armed' : ''}`}
-                disabled={Boolean(activeFragment)}
-                aria-label={landmark.label}
-                onClick={() =>
-                  setArmedId((current) =>
-                    current === landmark.id ? null : landmark.id
-                  )
-                }
-              >
-                <span
-                  className="material-symbols-outlined topo-landmark-icon"
-                  aria-hidden="true"
-                >
-                  {landmark.icon}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className="landmark-picker__tools">
           <button
             type="button"
@@ -664,9 +630,7 @@ function LearnBoard() {
         <div className="map-board">
           <div ref={mapGridRef} className="map-grid">
             {displayCells.map((cellColor, index) => {
-              const landmark = landmarks.find(
-                (item) => item.id === mapLandmarks[index]
-              );
+              const landmark = symbolCells[index];
 
               return (
                 <button
@@ -738,7 +702,17 @@ function LearnBoard() {
                       isFilled ? { backgroundColor: cell.color } : undefined
                     }
                     onPointerDown={isFilled ? handleOverlayPointerDown : undefined}
-                  />
+                  >
+                    {isFilled && cell.landmark && (
+                      <span
+                        className="material-symbols-outlined topo-landmark-icon topo-landmark-icon--map"
+                        style={{ color: getContrastingIconColor(cell.color) }}
+                        aria-hidden="true"
+                      >
+                        {cell.landmark.icon}
+                      </span>
+                    )}
+                  </span>
                 );
               })}
             </div>
