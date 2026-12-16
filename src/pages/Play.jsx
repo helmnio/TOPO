@@ -12,6 +12,8 @@ import {
   findPlacementAt,
   getCentredPlacement,
   getConflictCells,
+  isMapSolved,
+  paintPlacementLandmarks,
   getRotatedPlacement,
   paintPlacements,
 } from '../utils/placements';
@@ -31,7 +33,6 @@ import {
   shuffleRuntime,
   clampNumber,
   formatElapsedTime,
-  boardsMatch,
 } from '../utils/playHelpers';
 
 import {
@@ -312,19 +313,6 @@ function Play() {
       : Array(TOTAL_CELLS).fill(null);
   });
 
-  const mapCellsRef = useRef(mapCells);
-  const [mapLandmarks, setMapLandmarks] = useState(() => {
-    const saved = initialSession?.mapLandmarks;
-
-    return Array.isArray(saved) && saved.length === TOTAL_CELLS
-      ? saved.map((landmarkId) =>
-          testLandmarks.some((landmark) => landmark.id === landmarkId)
-            ? landmarkId
-            : null
-        )
-      : Array(TOTAL_CELLS).fill(null);
-  });
-  const mapLandmarksRef = useRef(mapLandmarks);
   const fragmentRotationAnimatingRef = useRef(new Set());
 
   const [placements, setPlacements] = useState(() => {
@@ -341,12 +329,10 @@ function Play() {
       : [];
   });
   const placementsRef = useRef(placements);
-  const [armedLandmarkId, setArmedLandmarkId] = useState(null);
   const placedIdsRef = useRef(new Set(placements.map((entry) => entry.id)));
-  const [history, setHistory] = useState(initialSession?.history || []);
   const [isSolved, setIsSolved] = useState(initialSession?.isSolved || false);
 
-  const [isSubmitted, setIsSubmitted] = useState(
+  const [isSubmitted] = useState(
     initialSession?.isSubmitted || false
   );
 
@@ -354,7 +340,6 @@ function Play() {
     initialSession?.checkMessage || ''
   );
 
-  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [isDailyExpired, setIsDailyExpired] = useState(false);
 
@@ -617,14 +602,6 @@ function Play() {
   }, [activeMatrix, activePlacement, displayCells]);
 
   useEffect(() => {
-    mapCellsRef.current = mapCells;
-  }, [mapCells]);
-
-  useEffect(() => {
-    mapLandmarksRef.current = mapLandmarks;
-  }, [mapLandmarks]);
-
-  useEffect(() => {
     placementsRef.current = placements;
   }, [placements]);
 
@@ -649,7 +626,6 @@ function Play() {
       if (getLocalDateKey() !== todayDateKey) {
         setIsDailyExpired(true);
         setIsTimerRunning(false);
-        setShowSubmitConfirm(false);
         setShowClearConfirm(false);
       }
     };
@@ -682,8 +658,6 @@ function Play() {
       fragmentRotations,
       mapCells,
       placements,
-      mapLandmarks,
-      history,
       isSolved,
       isSubmitted,
       checkMessage,
@@ -710,8 +684,6 @@ function Play() {
     fragmentRotations,
     mapCells,
     placements,
-    mapLandmarks,
-    history,
     isSolved,
     isSubmitted,
     checkMessage,
@@ -770,68 +742,6 @@ function Play() {
 
     setRevealedHintLandmarkIds((current) => [...current, nextHint.id]);
     setCheckMessage('');
-  };
-
-  const pushHistory = () => {
-    const snapshot = {
-      mapCells: [...mapCellsRef.current],
-      mapLandmarks: [...mapLandmarksRef.current],
-      placements: placementsRef.current.map((entry) => ({ ...entry })),
-    };
-
-    setHistory((prev) => {
-      const last = prev[prev.length - 1];
-
-      const lastMap = Array.isArray(last) ? last : last?.mapCells;
-      const lastLandmarks = Array.isArray(last)
-        ? Array(TOTAL_CELLS).fill(null)
-        : last?.mapLandmarks;
-
-      if (
-        last &&
-        boardsMatch(lastMap, snapshot.mapCells) &&
-        boardsMatch(lastLandmarks, snapshot.mapLandmarks)
-      ) {
-        return prev;
-      }
-
-      return [...prev.slice(-19), snapshot];
-    });
-  };
-
-  const handleUndo = () => {
-    if (isLocked || history.length === 0) {
-      return;
-    }
-
-    const previous = history[history.length - 1];
-    const previousMap = Array.isArray(previous)
-      ? previous
-      : previous.mapCells;
-    const previousLandmarks = Array.isArray(previous)
-      ? Array(TOTAL_CELLS).fill(null)
-      : previous.mapLandmarks;
-
-    setMapCells(previousMap);
-    const restoredPlacements = Array.isArray(previous)
-      ? []
-      : previous.placements || [];
-
-    setPlacements(restoredPlacements);
-    setFragmentRotations((current) => ({
-      ...current,
-      ...Object.fromEntries(
-        restoredPlacements.map((entry) => [entry.id, entry.rotation])
-      ),
-    }));
-    setActiveFragmentId(null);
-    setMapLandmarks(previousLandmarks || Array(TOTAL_CELLS).fill(null));
-    setHistory((prev) => prev.slice(0, -1));
-    setCheckMessage('');
-    setSubmittedMap(null);
-    setSubmittedLandmarks(null);
-    setShowResults(false);
-    setHasClosedResults(false);
   };
 
   const handleFragmentDragStart = (event, item) => {
@@ -1036,19 +946,6 @@ function Play() {
       return;
     }
 
-    if (armedLandmarkId) {
-      pushHistory();
-      setMapLandmarks((current) =>
-        current.map((value, cellIndex) => {
-          if (cellIndex === index) return armedLandmarkId;
-          return value === armedLandmarkId ? null : value;
-        })
-      );
-      setArmedLandmarkId(null);
-      setCheckMessage('');
-      return;
-    }
-
     const owner = findPlacementAt(placements, index, fragmentItems, answer);
 
     if (owner) handleActivateFragment(owner.id);
@@ -1071,8 +968,6 @@ function Play() {
     if (activeFragmentId && activeFragmentId !== fragmentId) {
       handlePlaceActiveFragment();
     }
-
-    setArmedLandmarkId(null);
 
     const existing = placements.find((entry) => entry.id === fragmentId);
     const rotation = existing ? existing.rotation : fragmentRotations[fragmentId] || 0;
@@ -1131,7 +1026,6 @@ function Play() {
 
     if (fragmentId !== activeFragmentId) {
       if (activeFragmentId) handlePlaceActiveFragment();
-      setArmedLandmarkId(null);
       setActiveFragmentId(fragmentId);
     }
 
@@ -1308,7 +1202,6 @@ function Play() {
       },
     ];
 
-    pushHistory();
     setPlacements(next);
     setMapCells(paintPlacements(next, fragmentItems, answer));
     if (keepSelected !== true) setActiveFragmentId(null);
@@ -1334,7 +1227,6 @@ function Play() {
 
     const next = placements.filter((entry) => entry.id !== activeFragmentId);
 
-    pushHistory();
     setPlacements(next);
     setMapCells(paintPlacements(next, fragmentItems, answer));
     setActiveFragmentId(null);
@@ -1346,12 +1238,9 @@ function Play() {
       return;
     }
 
-    pushHistory();
-
     setMapCells(Array(TOTAL_CELLS).fill(null));
     setPlacements([]);
     setActiveFragmentId(null);
-    setMapLandmarks(Array(TOTAL_CELLS).fill(null));
     setCheckMessage('');
     setSubmittedMap(null);
     setSubmittedLandmarks(null);
@@ -1394,12 +1283,9 @@ function Play() {
       return wrongOptions.length ? wrongOptions[0] : correctColor;
     });
 
-    pushHistory();
-
     setMapCells(filledMap);
     setPlacements([]);
     setActiveFragmentId(null);
-    setMapLandmarks(Array(TOTAL_CELLS).fill(null));
     setCheckMessage(`Autofilled ${targetCorrect}/${TOTAL_CELLS} correct.`);
     setSubmittedMap(null);
     setShowResults(false);
@@ -1494,35 +1380,70 @@ function Play() {
     return () => document.removeEventListener('click', handleOutsideClick);
   }, [activeFragmentId]);
 
-  const handleOpenSubmit = () => {
-    if (isLocked) {
-      return;
+  // Symbols ride on their fragments, so the map shows them wherever a
+  // fragment with one is placed.
+  const mapSymbolCells = useMemo(
+    () =>
+      usesMapFeatures
+        ? paintPlacementLandmarks(
+            placements,
+            fragmentItems,
+            answer,
+            visibleTestLandmarks
+          )
+        : Array(TOTAL_CELLS).fill(null),
+    [placements, fragmentItems, answer, visibleTestLandmarks, usesMapFeatures]
+  );
+  const displaySymbolCells = useMemo(
+    () =>
+      activePlacedEntry && usesMapFeatures
+        ? paintPlacementLandmarks(
+            placements.filter((entry) => entry.id !== activeFragmentId),
+            fragmentItems,
+            answer,
+            visibleTestLandmarks
+          )
+        : mapSymbolCells,
+    [
+      activePlacedEntry,
+      activeFragmentId,
+      placements,
+      fragmentItems,
+      answer,
+      visibleTestLandmarks,
+      usesMapFeatures,
+      mapSymbolCells,
+    ]
+  );
+  const mapLandmarks = useMemo(
+    () => mapSymbolCells.map((landmark) => landmark?.id ?? null),
+    [mapSymbolCells]
+  );
+  const isMapComplete = useMemo(
+    () => isMapSolved(placements, fragmentItems, answer, testLandmarks),
+    [placements, fragmentItems, answer, testLandmarks]
+  );
+
+  // There is no Submit: the map finishes itself the moment every fragment
+  // lines up with the answer.
+  useEffect(() => {
+    if (isMapComplete && !isLocked) handleCompleteMap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMapComplete, isLocked]);
+
+  // The finished map locks straight away; the results popup follows after a
+  // short beat so the last fragment can be seen landing.
+  useEffect(() => {
+    if (!isLocked || showResults || hasClosedResults || !submittedMap) {
+      return undefined;
     }
 
-    handlePlaceActiveFragment();
+    const timer = window.setTimeout(() => setShowResults(true), 1000);
 
-    setShowSubmitConfirm(true);
-  };
+    return () => window.clearTimeout(timer);
+  }, [isLocked, showResults, hasClosedResults, submittedMap]);
 
-  const handleConfirmSubmit = () => {
-    setShowSubmitConfirm(false);
-
-    const isComplete = mapCells.every((cell) => cell !== null);
-
-    if (!isComplete) {
-      setCheckMessage('Complete all 25 squares before submitting.');
-      return;
-    }
-
-    const areTestLandmarksPlaced = testLandmarks.every((landmark) =>
-      mapLandmarks.includes(landmark.id)
-    );
-
-    if (usesMapFeatures && !areTestLandmarksPlaced) {
-      setCheckMessage('Place all map symbols before submitting.');
-      return;
-    }
-
+  const handleCompleteMap = () => {
     if (isDailyMode && getLocalDateKey() !== todayDateKey) {
       setIsDailyExpired(true);
       setIsTimerRunning(false);
@@ -1534,24 +1455,20 @@ function Play() {
     }
 
     submissionInProgressRef.current = true;
+    setActiveFragmentId(null);
 
     const finalTimeSeconds = Math.max(
       0,
       Math.floor((Date.now() - startedAt) / 1000)
     );
-    const areTilesCorrect = mapCells.every(
-      (cell, index) => cell === answer[index]
-    );
-    const areLandmarksCorrect = testLandmarks.every(
-      (landmark) => mapLandmarks[landmark.answerIndex] === landmark.id
-    );
-    const isCorrect = areTilesCorrect &&
-      (!usesMapFeatures || areLandmarksCorrect);
-    const correctTilesForSubmit = mapCells.filter(
-      (cell, index) => cell === answer[index]
-    ).length;
+    const isCorrect = true;
+    const correctTilesForSubmit = TOTAL_CELLS;
 
-    const frozenSubmittedMap = [...mapCells];
+    const frozenSubmittedMap = paintPlacements(
+      placements,
+      fragmentItems,
+      answer
+    );
     const frozenSubmittedLandmarks = [...mapLandmarks];
 
     if (isDailyMode && !hasSavedResult) {
@@ -1598,18 +1515,12 @@ function Play() {
 
     setSubmittedMap(frozenSubmittedMap);
     setSubmittedLandmarks(frozenSubmittedLandmarks);
-    setShowResults(true);
     setHasClosedResults(false);
     setElapsedSeconds(finalTimeSeconds);
     setIsTimerRunning(false);
 
-    if (isCorrect) {
-      setIsSolved(true);
-      setCheckMessage('Map completed.');
-    } else {
-      setIsSubmitted(true);
-      setCheckMessage('Map incorrect.');
-    }
+    setIsSolved(true);
+    setCheckMessage('Map completed.');
   };
 
   const handleStartNewDaily = () => {
@@ -1632,15 +1543,10 @@ function Play() {
   };
 
   const resultMap = submittedMap || mapCells;
-  const resultLandmarks = submittedLandmarks || mapLandmarks;
   const correctTiles = resultMap.filter(
     (cell, index) => cell === answer[index]
   ).length;
 
-  const correctPercent = Math.round((correctTiles / TOTAL_CELLS) * 100);
-  const correctLandmarks = testLandmarks.filter(
-    (landmark) => resultLandmarks[landmark.answerIndex] === landmark.id
-  ).length;
   const remainingHints = Math.max(
     0,
     hintLandmarks.length - revealedHintLandmarkIds.length
@@ -1663,8 +1569,6 @@ function Play() {
   played: storedStats.played,
   streak: storedStats.streak,
   currentStreak: storedStats.currentStreak,
-  winPercentage: storedStats.winPercentage,
-  averageTilePercentage: storedStats.averageTilePercentage,
   maxStreak: storedStats.maxStreak,
   averageGameTimeSeconds: storedStats.averageGameTimeSeconds,
   averageGameTimeFormatted:
@@ -1795,30 +1699,11 @@ const streakAverageTime =
                   </strong>
                 </div>
 
-                <div className="game-status-pill">
-                  <span className="game-status-pill__label">Filled</span>
-
-                  <strong className="game-status-pill__value">
-                    {filledTiles}/{TOTAL_CELLS}
-                  </strong>
-                </div>
-
               </div>
             )}
 
             {!isLocked && (
               <div className="game-actions">
-                <button
-                  type="button"
-                  className={`button button--secondary button--small ${
-                    history.length === 0 || isLocked ? 'is-disabled' : ''
-                  }`}
-                  disabled={history.length === 0 || isLocked}
-                  onClick={handleUndo}
-                >
-                  Undo
-                </button>
-
                 <button
                   type="button"
                   className={`button button--secondary button--small ${
@@ -1829,16 +1714,6 @@ const streakAverageTime =
                 >
                   Clear
                 </button>
-
-                {!isLocked && (
-                  <button
-                    type="button"
-                    className="button button--primary button--small"
-                    onClick={handleOpenSubmit}
-                  >
-                    Submit
-                  </button>
-                )}
               </div>
             )}
 
@@ -1867,42 +1742,6 @@ const streakAverageTime =
 
             {usesMapFeatures && testLandmarks.length > 0 && (
               <div className="landmark-picker">
-                <span className="landmark-picker__label">Map symbols</span>
-                <div className="landmark-picker__controls">
-                  <div className="landmark-palette" aria-label="Map symbols">
-                    {testLandmarks.map((landmark) => {
-                      const isPlaced = mapLandmarks.includes(landmark.id);
-
-                      return (
-                        <button
-                          key={landmark.id}
-                          type="button"
-                          className={`landmark-palette__item ${
-                            isPlaced ? 'is-placed' : ''
-                          } ${armedLandmarkId === landmark.id ? 'is-armed' : ''}`}
-                          disabled={isLocked || Boolean(activeFragment)}
-                          aria-label={`${landmark.label}${
-                            isPlaced ? ', placed' : ''
-                          }`}
-                          onClick={() =>
-                            setArmedLandmarkId((current) =>
-                              current === landmark.id ? null : landmark.id
-                            )
-                          }
-                        >
-                          <span
-                            className="material-symbols-outlined topo-landmark-icon"
-                            aria-hidden="true"
-                          >
-                            {landmark.icon}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                </div>
-
                 <div className="landmark-picker__tools">
                   <button
                     type="button"
@@ -1958,23 +1797,17 @@ const streakAverageTime =
                   onClick={() => handleCellClick(index)}
                   aria-label={`Map cell ${index + 1}`}
                 >
-                  {usesMapFeatures && mapLandmarks[index] && (() => {
-                    const landmark = testLandmarks.find(
-                      (item) => item.id === mapLandmarks[index]
-                    );
-
-                    return landmark ? (
-                      <span
-                        className="material-symbols-outlined topo-landmark-icon topo-landmark-icon--map"
-                        style={{
-                          color: getContrastingIconColor(cellColor),
-                        }}
-                        aria-hidden="true"
-                      >
-                        {landmark.icon}
-                      </span>
-                    ) : null;
-                  })()}
+                  {usesMapFeatures && displaySymbolCells[index] && (
+                    <span
+                      className="material-symbols-outlined topo-landmark-icon topo-landmark-icon--map"
+                      style={{
+                        color: getContrastingIconColor(cellColor),
+                      }}
+                      aria-hidden="true"
+                    >
+                      {displaySymbolCells[index].icon}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -2029,6 +1862,17 @@ const streakAverageTime =
                         isFilled ? handlePlacementPointerDown : undefined
                       }
                     >
+                      {usesMapFeatures && isFilled && cell.landmark && (
+                        <span
+                          className="material-symbols-outlined topo-landmark-icon topo-landmark-icon--map"
+                          style={{
+                            color: getContrastingIconColor(cell.color),
+                          }}
+                          aria-hidden="true"
+                        >
+                          {cell.landmark.icon}
+                        </span>
+                      )}
                     </span>
                   );
                 })}
@@ -2196,17 +2040,6 @@ const streakAverageTime =
         </main>
 
       <SubmitConfirmModal
-          isOpen={showSubmitConfirm}
-          message={
-            usesMapFeatures
-              ? 'Check all colours and map symbols. You only get one attempt.'
-              : 'You only get one attempt.'
-          }
-          onCancel={() => setShowSubmitConfirm(false)}
-          onConfirm={handleConfirmSubmit}
-      />
-
-      <SubmitConfirmModal
         isOpen={showClearConfirm}
         title="Clear your map?"
         message="This removes all placements from the board. The timer will keep running."
@@ -2221,14 +2054,12 @@ const streakAverageTime =
           isSolved={isSolved}
           submittedMap={submittedMap}
           answer={answer}
-          correctPercent={correctPercent}
           correctTiles={correctTiles}
           overviewStats={overviewStats}
           elapsedTimeLabel={timerLabel}
           resultHighlights={resultHighlights}
           landmarks={testLandmarks}
           submittedLandmarks={submittedLandmarks}
-          correctLandmarks={correctLandmarks}
           hintsUsed={revealedHintLandmarkIds.length}
           onClose={handleCloseResults}
         />

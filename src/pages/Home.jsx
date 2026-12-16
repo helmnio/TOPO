@@ -138,24 +138,6 @@ function Home() {
     return formatElapsedTime(liveElapsedSeconds);
   })();
 
-  const todayResultPercent = (() => {
-    if (
-      !isCurrentDailySession ||
-      !Array.isArray(currentSession.submittedMap) ||
-      !Array.isArray(currentPuzzle?.answer)
-    ) {
-      return null;
-    }
-
-    const correctTiles = currentSession.submittedMap.filter(
-      (cell, index) => cell === currentPuzzle.answer[index]
-    ).length;
-
-    return Math.round(
-      (correctTiles / currentPuzzle.answer.length) * 100
-    );
-  })();
-
   const handlePlayDaily = () => {
     localStorage.setItem(
       SELECTED_GAME_MODE_STORAGE_KEY,
@@ -301,8 +283,8 @@ const todayShareText =
               </span>
 
               <strong className="stat-card__value">
-                {todayResultPercent !== null
-                  ? `${todayResultPercent}%`
+                {isCurrentDailySession && currentSession?.isSolved
+                  ? 'Solved'
                   : '--'}
               </strong>
             </div>
