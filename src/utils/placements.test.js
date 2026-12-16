@@ -7,6 +7,8 @@ import {
   getCentredPlacement,
   getConflictCells,
   getRotatedPlacement,
+  isMapSolved,
+  paintPlacementLandmarks,
   paintPlacements,
 } from './placements.js';
 
@@ -110,4 +112,37 @@ test('placement helpers keep fragments inside the grid', () => {
     row: 2,
     col: 4,
   });
+});
+
+// A 2x2 block at answer squares 6, 7, 11, 12 carrying a symbol on square 7.
+const symbolFragments = [fragments[1]];
+const symbol = { id: 'tree-7', icon: 'forest', answerIndex: 7, fragmentId: 'block' };
+
+test('paintPlacementLandmarks puts a fragment symbol on the square it lands on', () => {
+  const symbols = paintPlacementLandmarks(
+    [{ id: 'block', row: 3, col: 0, rotation: 0 }],
+    symbolFragments,
+    answer,
+    [symbol]
+  );
+
+  assert.equal(symbols[3 * 5 + 1].id, 'tree-7');
+  assert.equal(symbols.filter(Boolean).length, 1);
+});
+
+test('isMapSolved needs colours and symbols in their answer squares', () => {
+  const solvedFragments = [
+    { id: 'all', cells: Array.from({ length: 25 }, (_, i) => ({ row: Math.floor(i / 5), col: i % 5 })) },
+  ];
+  const onSymbol = { id: 's', icon: 'forest', answerIndex: 7, fragmentId: 'all' };
+
+  assert.equal(isMapSolved([], solvedFragments, answer, []), false);
+  assert.equal(
+    isMapSolved([{ id: 'all', row: 0, col: 0, rotation: 0 }], solvedFragments, answer, [onSymbol]),
+    true
+  );
+  assert.equal(
+    isMapSolved([{ id: 'all', row: 0, col: 0, rotation: 1 }], solvedFragments, answer, [onSymbol]),
+    false
+  );
 });

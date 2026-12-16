@@ -1,4 +1,3 @@
-import { TOTAL_CELLS } from '../../utils/grid';
 import { getContrastingIconColor } from '../../utils/testLandmarks';
 
 function MiniMap({
@@ -9,10 +8,6 @@ function MiniMap({
   landmarks = [],
   landmarkPlacements = null,
 }) {
-  const correctCount = answer
-    ? cells.filter((cell, index) => cell === answer[index]).length
-    : 0;
-
   return (
     <div className="result-map-card">
       <h4>{title}</h4>
@@ -45,11 +40,6 @@ function MiniMap({
         })}
       </div>
 
-      {answer && (
-        <p className="result-map-meta">
-          {correctCount}/{TOTAL_CELLS} correct
-        </p>
-      )}
     </div>
   );
 }

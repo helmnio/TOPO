@@ -12,22 +12,18 @@ function ResultsModal({
   isSolved,
   submittedMap,
   answer,
-  correctPercent,
   correctTiles,
   overviewStats,
   elapsedTimeLabel,
   resultHighlights,
   landmarks = [],
   submittedLandmarks = null,
-  correctLandmarks = 0,
   hintsUsed = 0,
   onClose,
 }) {
   if (!isOpen || !submittedMap) {
     return null;
   }
-
-  const finalScore = `${correctPercent}%`;
 
   const currentStreak =
     overviewStats.currentStreak ?? overviewStats.streak ?? 0;
@@ -69,14 +65,12 @@ function ResultsModal({
         </div>
 
         <div className={`results-score ${isSolved ? 'is-win' : ''}`}>
-          <div className="results-score__main">{finalScore}</div>
+          <div className="results-score__main">
+            {isSolved ? elapsedTimeLabel : `${correctTiles}/25`}
+          </div>
 
           <div className="results-score__sub">
-            {isSolved
-              ? 'Complete'
-                : landmarks.length > 0
-                  ? `${correctTiles}/25 tiles · ${correctLandmarks}/${landmarks.length} symbols`
-                  : `${correctTiles}/25 correct`}
+            {isSolved ? 'Map complete' : 'Tiles correct'}
           </div>
         </div>
 
@@ -129,35 +123,12 @@ function ResultsModal({
           <h4 className="results-section__title">Current game</h4>
 
           <div className="results-stats results-stats--current">
-            <div className="result-stat">
-              <span className="result-stat__label">Correct %</span>
-              <strong className="result-stat__value">
-                {correctPercent}%
-              </strong>
-            </div>
-
-            {landmarks.length > 0 && (
-              <div className="result-stat">
-                <span className="result-stat__label">Symbols</span>
-                <strong className="result-stat__value">
-                  {correctLandmarks}/{landmarks.length}
-                </strong>
-              </div>
-            )}
-
             {landmarks.length > 0 && (
               <div className="result-stat">
                 <span className="result-stat__label">Hints used</span>
                 <strong className="result-stat__value">{hintsUsed}/3</strong>
               </div>
             )}
-
-            <div className="result-stat">
-              <span className="result-stat__label">Correct tiles</span>
-              <strong className="result-stat__value">
-                {correctTiles}/25
-              </strong>
-            </div>
 
             <div className="result-stat">
               <span className="result-stat__label">Time</span>

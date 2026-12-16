@@ -86,9 +86,6 @@ function Stats() {
 
   const statsShareText = getStatsShareText({
   mapsBuilt: stats.played,
-  winRate: stats.winPercentage,
-  totalCorrectTiles: stats.totalCorrectTiles,
-  totalTiles: stats.totalTiles,
   bestStreak: stats.maxStreak,
   averageTime: averageTimeLabel,
 });
@@ -212,30 +209,6 @@ function Stats() {
               <div className="stat-card">
                 <span className="stat-card__label">Wins</span>
                 <strong className="stat-card__value">{stats.wins}</strong>
-              </div>
-
-              <div className="stat-card">
-                <span className="stat-card__label">Losses</span>
-                <strong className="stat-card__value">
-                  {stats.played - stats.wins}
-                </strong>
-              </div>
-
-              <div className="stat-card">
-                <span className="stat-card__label">Win %</span>
-                <strong className="stat-card__value">{stats.winPercentage}%</strong>
-              </div>
-
-              <div className="stat-card">
-                <span className="stat-card__label">Avg accuracy</span>
-                <strong className="stat-card__value">
-                  {stats.averageTilePercentage}%
-                </strong>
-              </div>
-
-              <div className="stat-card">
-                <span className="stat-card__label">Total correct tiles</span>
-                <strong className="stat-card__value">{stats.totalCorrectTiles} / {stats.totalTiles}</strong>
               </div>
 
               <div className="stat-card">

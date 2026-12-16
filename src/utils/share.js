@@ -62,9 +62,6 @@ Avg: ${averageTime}`;
 
 export function getStatsShareText({
   mapsBuilt,
-  winRate,
-  totalCorrectTiles,
-  totalTiles,
   bestStreak,
   averageTime,
 }) {
@@ -73,8 +70,6 @@ export function getStatsShareText({
 🟩🟫
 
 Maps built: ${mapsBuilt}
-Win rate: ${winRate}%
-Tiles correct: ${totalCorrectTiles}/${totalTiles}
 Best streak: ${bestStreak}
 Avg: ${averageTime}`;
 }

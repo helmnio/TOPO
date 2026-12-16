@@ -91,3 +91,58 @@ export function getRotatedPlacement(position, fromMatrix, toMatrix) {
     toMatrix
   );
 }
+
+// Map symbols carried by the placed fragments, as a 25-entry array of
+// landmark objects (or null). Later placements sit on top, like the colours.
+export function paintPlacementLandmarks(
+  placements,
+  fragmentItems,
+  answer,
+  landmarks
+) {
+  const next = Array(TOTAL_CELLS).fill(null);
+
+  placements.forEach((entry) => {
+    const item = fragmentItems.find((fragment) => fragment.id === entry.id);
+
+    if (!item) return;
+
+    buildFragmentCellMatrix(
+      item,
+      answer,
+      landmarks,
+      entry.rotation || 0
+    ).forEach((row, rowIndex) => {
+      row.forEach((cell, colIndex) => {
+        if (!cell.color || !cell.landmark) return;
+
+        next[(entry.row + rowIndex) * GRID_SIZE + entry.col + colIndex] =
+          cell.landmark;
+      });
+    });
+  });
+
+  return next;
+}
+
+// The puzzle is solved when the painted map equals the answer, no squares
+// conflict, and every symbol sits on its answer square.
+export function isMapSolved(placements, fragmentItems, answer, landmarks) {
+  if (!placements.length) return false;
+
+  const colours = paintPlacements(placements, fragmentItems, answer);
+
+  if (!colours.every((colour, index) => colour === answer[index])) return false;
+  if (getConflictCells(placements, fragmentItems, answer).size > 0) return false;
+
+  const symbols = paintPlacementLandmarks(
+    placements,
+    fragmentItems,
+    answer,
+    landmarks
+  );
+
+  return landmarks.every(
+    (landmark) => symbols[landmark.answerIndex]?.id === landmark.id
+  );
+}
