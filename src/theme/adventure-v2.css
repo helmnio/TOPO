@@ -1410,16 +1410,6 @@
     padding: 12px 4px 8px;
   }
 
-  .bottom-nav__item + .bottom-nav__item::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 16px;
-    bottom: 10px;
-    width: 1px;
-    background: rgba(201, 163, 90, 0.35);
-  }
-
   .bottom-nav__item.is-active .bottom-nav__icon {
     color: var(--stamp);
     font-variation-settings: 'FILL' 1, 'wght' 400;
