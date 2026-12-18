@@ -12,7 +12,7 @@ export function getWinShareText({
   streak,
   averageTime,
 }) {
-  return `TOPO ${formatShareDate(date)}
+  return `TOPO Daily ${formatShareDate(date)}
 🟩🟩
 🟩🟩
 
@@ -26,7 +26,7 @@ export function getFailShareText({
   streakLost,
   averageTime,
 }) {
-  return `TOPO ${formatShareDate(date)}
+  return `TOPO Daily ${formatShareDate(date)}
 🟥🟥
 🟥🟥
 
@@ -40,7 +40,7 @@ export function getStatsShareText({
   bestStreak,
   averageTime,
 }) {
-  return `TOPO Stats
+  return `TOPO Daily Stats
 🟦🟩
 🟩🟫
 

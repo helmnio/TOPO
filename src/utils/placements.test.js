@@ -10,6 +10,7 @@ import {
   isMapSolved,
   paintPlacementLandmarks,
   paintPlacements,
+  rotateMapPlacements,
 } from './placements.js';
 
 // 5x5 answer where every square's colour is its own index.
@@ -145,4 +146,30 @@ test('isMapSolved needs colours and symbols in their answer squares', () => {
     isMapSolved([{ id: 'all', row: 0, col: 0, rotation: 1 }], solvedFragments, answer, [onSymbol]),
     false
   );
+});
+
+test('rotateMapPlacements turns every placed square a quarter turn about the map', () => {
+  const before = [
+    { id: 'bar', row: 0, col: 0, rotation: 0 },
+    { id: 'block', row: 2, col: 3, rotation: 0 },
+  ];
+  const after = rotateMapPlacements(before, fragments, answer);
+  const turn = (index) => {
+    const row = Math.floor(index / 5);
+    const col = index % 5;
+    return col * 5 + (4 - row);
+  };
+  const paintedBefore = paintPlacements(before, fragments, answer);
+  const paintedAfter = paintPlacements(after, fragments, answer);
+
+  assert.deepEqual(after.map((entry) => entry.rotation), [1, 1]);
+  paintedBefore.forEach((colour, index) => {
+    assert.equal(paintedAfter[turn(index)], colour);
+  });
+
+  const fullTurn = [1, 2, 3, 4].reduce(
+    (current) => rotateMapPlacements(current, fragments, answer),
+    before
+  );
+  assert.deepEqual(fullTurn, before);
 });
