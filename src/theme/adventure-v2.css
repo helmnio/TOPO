@@ -1429,7 +1429,9 @@
   .hero-text {
     font-family: 'Courier New', Courier, monospace;
     font-style: normal;
-    font-size: 15px;
+    font-weight: 700;
+    /* scales with the screen so each sentence stays on one line */
+    font-size: clamp(11px, 3.4vw, 15px);
     line-height: 1.4;
     text-shadow:
       0 0 6px var(--paper-hi),
