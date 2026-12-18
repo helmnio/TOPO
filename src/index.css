@@ -697,7 +697,15 @@ a:focus-visible {
   margin-top: 10px;
 }
 
+/* the button keeps its size on one line; the note beside it wraps instead */
+.fragment-hint-actions .button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .fragment-hint-actions__text {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--text-soft);
   font-size: 13px;
 }

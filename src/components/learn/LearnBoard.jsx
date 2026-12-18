@@ -14,6 +14,7 @@ import {
   isMapSolved,
   paintPlacementLandmarks,
   paintPlacements,
+  rotateMapPlacements,
 } from '../../utils/placements';
 import {
   getContrastingIconColor,
@@ -302,6 +303,20 @@ function LearnBoard() {
     if (activeId) rotateBy(activeId, steps, fromDeg);
   };
 
+  // With no fragment picked up, Rotate turns the whole map: every placed
+  // fragment moves together.
+  const rotateMap = () => {
+    if (activeId || !placements.length) return;
+
+    const next = rotateMapPlacements(placements, fragments, answer);
+
+    setPlacements(next);
+    setRotations((current) => ({
+      ...current,
+      ...Object.fromEntries(next.map((entry) => [entry.id, entry.rotation])),
+    }));
+  };
+
   useEffect(() => {
     if (!activeId) {
       setSpin({ id: null, from: 0, n: 0 });
@@ -570,13 +585,18 @@ function LearnBoard() {
     setRevealedHintIds([]);
   };
 
-  const cycleHints = () => {
+  // Reveals one more overlap symbol, like the real game. Reset clears them.
+  const revealHint = () => {
     const next = hintLandmarks.find(
       (landmark) => !revealedHintIds.includes(landmark.id)
     );
 
-    setRevealedHintIds(next ? [...revealedHintIds, next.id] : []);
+    if (next) setRevealedHintIds([...revealedHintIds, next.id]);
   };
+
+  const lastRevealedHint = hintLandmarks.find(
+    (landmark) => landmark.id === revealedHintIds[revealedHintIds.length - 1]
+  );
 
   const coach = isSolved
     ? 'Solved! Every fragment and symbol lines up. In the real game the map locks and your time is saved.'
@@ -601,9 +621,13 @@ function LearnBoard() {
           <button
             type="button"
             className="landmark-picker__tool learn-board__tool"
-            disabled={!activeFragment}
-            onClick={() => rotateActive(1)}
-            aria-label="Rotate active fragment 90 degrees clockwise"
+            disabled={!activeFragment && !placements.length}
+            onClick={() => (activeFragment ? rotateActive(1) : rotateMap())}
+            aria-label={
+              activeFragment
+                ? 'Rotate active fragment 90 degrees clockwise'
+                : 'Rotate the whole map 90 degrees clockwise'
+            }
           >
             <span className="material-symbols-outlined" aria-hidden="true">
               rotate_right
@@ -820,7 +844,8 @@ function LearnBoard() {
         <button
           type="button"
           className="button button--secondary button--small"
-          onClick={cycleHints}
+          disabled={revealedHintIds.length >= hintLandmarks.length}
+          onClick={revealHint}
         >
           <span className="material-symbols-outlined" aria-hidden="true">
             {revealedHintIds.length > 0 ? 'lightbulb' : 'lightbulb_outline'}
@@ -828,7 +853,9 @@ function LearnBoard() {
           Hint {revealedHintIds.length}/{hintLandmarks.length}
         </button>
         <span className="fragment-hint-actions__text">
-          Shows a symbol again where two fragments overlap.
+          {lastRevealedHint
+            ? `${lastRevealedHint.label} overlap revealed`
+            : 'Shows a symbol again where two fragments overlap.'}
         </span>
       </div>
 
