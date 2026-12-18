@@ -2,7 +2,7 @@ import BottomNav from '../components/layout/BottomNav';
 import { formatElapsedTime } from '../utils/playHelpers';
 import { getComputedStats, loadStats } from '../utils/statsStorage';
 import { loadPlaySession } from '../utils/playStorage';
-import { getDailyPuzzle, getLocalDateKey } from '../data/puzzles';
+import { getLocalDateKey } from '../data/puzzles';
 
 import ShareButton from '../components/share/ShareButton';
 
@@ -19,18 +19,6 @@ function Stats() {
       dailySession.gameMode === 'daily' &&
       dailySession.dateKey === todayDateKey
   );
-  const todayPuzzle = getDailyPuzzle(todayDateKey);
-  const todaySubmittedMap = isTodaySession && Array.isArray(dailySession.submittedMap)
-    ? dailySession.submittedMap
-    : null;
-  const todayCorrectTiles = todaySubmittedMap
-    ? todaySubmittedMap.filter(
-        (cell, index) => cell === todayPuzzle.answer[index]
-      ).length
-    : null;
-  const todayAccuracy = todayCorrectTiles === null
-    ? null
-    : Math.round((todayCorrectTiles / todayPuzzle.answer.length) * 100);
   const todayElapsedSeconds = !isTodaySession
     ? 0
     : dailySession.isTimerRunning && dailySession.startedAt
@@ -115,21 +103,7 @@ function Stats() {
             </div>
 
             <div className="stats-preview">
-              <div className="stat-card">
-                <span className="stat-card__label">Today’s accuracy</span>
-                <strong className="stat-card__value">
-                  {todayAccuracy === null ? '--' : `${todayAccuracy}%`}
-                </strong>
-              </div>
 
-              <div className="stat-card">
-                <span className="stat-card__label">Today’s tiles</span>
-                <strong className="stat-card__value">
-                  {todayCorrectTiles === null
-                    ? '--'
-                    : `${todayCorrectTiles}/${todayPuzzle.answer.length}`}
-                </strong>
-              </div>
 
               <div className="stat-card">
                 <span className="stat-card__label">Today’s time</span>

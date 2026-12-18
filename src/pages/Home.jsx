@@ -170,20 +170,6 @@ function Home() {
     navigate('/play');
   };
 
-  const todayCorrectTiles = (() => {
-  if (
-    !isCurrentDailySession ||
-    !Array.isArray(currentSession.submittedMap) ||
-    !Array.isArray(currentPuzzle?.answer)
-  ) {
-    return 0;
-  }
-
-  return currentSession.submittedMap.filter(
-    (cell, index) => cell === currentPuzzle.answer[index]
-  ).length;
-})();
-
 const streakAverageTime =
   overviewStats.currentStreakGames > 0
     ? formatElapsedTime(overviewStats.currentStreakAverageTimeSeconds)
@@ -197,8 +183,6 @@ const todayShareText =
         averageTime: streakAverageTime,
       })
     : getFailShareText({
-        correctTiles: todayCorrectTiles,
-        totalTiles: currentPuzzle.answer.length,
         streakLost: currentSession?.streakLost ?? overviewStats.currentStreak,
         averageTime: streakAverageTime,
       });

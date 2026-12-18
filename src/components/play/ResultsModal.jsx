@@ -12,7 +12,6 @@ function ResultsModal({
   isSolved,
   submittedMap,
   answer,
-  correctTiles,
   overviewStats,
   elapsedTimeLabel,
   resultHighlights,
@@ -38,8 +37,6 @@ function ResultsModal({
         averageTime: streakAverageTime,
       })
     : getFailShareText({
-        correctTiles,
-        totalTiles: 25,
         streakLost: currentStreak,
         averageTime: streakAverageTime,
       });
@@ -66,11 +63,11 @@ function ResultsModal({
 
         <div className={`results-score ${isSolved ? 'is-win' : ''}`}>
           <div className="results-score__main">
-            {isSolved ? elapsedTimeLabel : `${correctTiles}/25`}
+            {isSolved ? elapsedTimeLabel : 'Not solved'}
           </div>
 
           <div className="results-score__sub">
-            {isSolved ? 'Map complete' : 'Tiles correct'}
+            {isSolved ? 'Map complete' : 'Map incomplete'}
           </div>
         </div>
 
