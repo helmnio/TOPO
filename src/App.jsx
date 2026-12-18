@@ -9,6 +9,7 @@ import Example from './pages/Example';
 import Control from './pages/Control';
 import { ENABLE_TEST_FEATURES } from './config/environment';
 import { getLocalDateKey } from './data/puzzles';
+import { recordUnfinishedDay } from './utils/unfinishedDay';
 
 // When local midnight passes while the app is open, send everyone back to the
 // home page so the new day's puzzle never starts on its own.
@@ -21,6 +22,7 @@ function MidnightReset() {
       const today = getLocalDateKey();
       if (today !== dayRef.current) {
         dayRef.current = today;
+        recordUnfinishedDay(today);
         navigate('/', { replace: true });
       }
     };
