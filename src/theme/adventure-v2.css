@@ -1427,6 +1427,10 @@
 
   /* a soft paper halo keeps the hero text readable over the grid */
   .hero-text {
+    font-family: 'Courier New', Courier, monospace;
+    font-style: normal;
+    font-size: 15px;
+    line-height: 1.4;
     text-shadow:
       0 0 6px var(--paper-hi),
       0 0 3px var(--paper-hi),
