@@ -1431,7 +1431,7 @@
     font-style: normal;
     font-weight: 700;
     /* scales with the screen so each sentence stays on one line */
-    font-size: clamp(11px, 3.4vw, 15px);
+    font-size: clamp(10px, calc((100vw - 86px) / 21.5), 15px);
     line-height: 1.4;
     text-shadow:
       0 0 6px var(--paper-hi),
