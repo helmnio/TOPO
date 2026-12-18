@@ -16,6 +16,7 @@ import {
   paintPlacementLandmarks,
   getRotatedPlacement,
   paintPlacements,
+  rotateMapPlacements,
 } from '../utils/placements';
 
 import ShareButton from '../components/share/ShareButton';
@@ -1043,6 +1044,23 @@ function Play() {
     if (activeFragmentId) rotateFragmentBy(activeFragmentId, steps, fromDeg);
   };
 
+  // With no fragment picked up, Rotate turns the whole map: every placed
+  // fragment moves together.
+  const rotateWholeMap = () => {
+    if (!gameplayRules.fragmentRotation || isLocked) return;
+    if (activeFragmentId || !placements.length) return;
+
+    const next = rotateMapPlacements(placements, fragmentItems, answer);
+
+    setPlacements(next);
+    setMapCells(paintPlacements(next, fragmentItems, answer));
+    setFragmentRotations((current) => ({
+      ...current,
+      ...Object.fromEntries(next.map((entry) => [entry.id, entry.rotation])),
+    }));
+    setCheckMessage('');
+  };
+
   useEffect(() => {
     if (!activeFragmentId) {
       setSpin({ id: null, from: 0, n: 0 });
@@ -1725,9 +1743,17 @@ const streakAverageTime =
                   <button
                     type="button"
                     className="landmark-picker__tool"
-                    disabled={isLocked || !activeFragment}
-                    onClick={() => rotateActiveFragment(1)}
-                    aria-label="Rotate active fragment 90 degrees clockwise"
+                    disabled={
+                      isLocked || (!activeFragment && !placements.length)
+                    }
+                    onClick={() =>
+                      activeFragment ? rotateActiveFragment(1) : rotateWholeMap()
+                    }
+                    aria-label={
+                      activeFragment
+                        ? 'Rotate active fragment 90 degrees clockwise'
+                        : 'Rotate the whole map 90 degrees clockwise'
+                    }
                   >
                     <span
                       className="material-symbols-outlined"

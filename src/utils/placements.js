@@ -146,3 +146,20 @@ export function isMapSolved(placements, fragmentItems, answer, landmarks) {
     (landmark) => symbols[landmark.answerIndex]?.id === landmark.id
   );
 }
+
+// Turns the whole map a quarter turn clockwise: every placed fragment rotates
+// one step and moves to where its squares land when the grid turns.
+export function rotateMapPlacements(placements, fragmentItems, answer) {
+  return placements.map((entry) => {
+    const matrix = getMatrix(entry, fragmentItems, answer);
+
+    if (!matrix) return entry;
+
+    return {
+      ...entry,
+      rotation: ((entry.rotation || 0) + 1) % 4,
+      row: entry.col,
+      col: GRID_SIZE - entry.row - matrix.length,
+    };
+  });
+}
