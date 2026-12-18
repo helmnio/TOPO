@@ -1480,7 +1480,6 @@ function Play() {
       Math.floor((Date.now() - startedAt) / 1000)
     );
     const isCorrect = true;
-    const correctTilesForSubmit = TOTAL_CELLS;
 
     const frozenSubmittedMap = paintPlacements(
       placements,
@@ -1496,8 +1495,6 @@ function Play() {
 
       const updatedStats = updateStatsAfterGame(existingStats, {
         isWin: isCorrect,
-        correctTiles: correctTilesForSubmit,
-        totalTiles: TOTAL_CELLS,
         timeSeconds: finalTimeSeconds,
         hintsUsed: revealedHintLandmarkIds.length,
         dateKey: todayDateKey,
@@ -1560,10 +1557,6 @@ function Play() {
     }
   };
 
-  const resultMap = submittedMap || mapCells;
-  const correctTiles = resultMap.filter(
-    (cell, index) => cell === answer[index]
-  ).length;
 
   const remainingHints = Math.max(
     0,
@@ -1624,8 +1617,6 @@ const streakAverageTime =
       averageTime: streakAverageTime,
     })
   : getFailShareText({
-      correctTiles,
-      totalTiles: TOTAL_CELLS,
       streakLost,
       averageTime: streakAverageTime,
     });
@@ -2076,7 +2067,6 @@ const streakAverageTime =
           isSolved={isSolved}
           submittedMap={submittedMap}
           answer={answer}
-          correctTiles={correctTiles}
           overviewStats={overviewStats}
           elapsedTimeLabel={timerLabel}
           resultHighlights={resultHighlights}

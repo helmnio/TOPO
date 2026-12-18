@@ -25,9 +25,6 @@ export function getDefaultStats() {
     lastWinDate: null,
     lastPlayedDate: null,
 
-    totalCorrectTiles: 0,
-    totalTiles: 0,
-
     totalTimeSeconds: 0,
     gamesWithTime: 0,
 
@@ -160,9 +157,6 @@ export function updateStatsAfterGame(stats, result) {
     next.currentStreakHintsUsed = 0;
   }
 
-  next.totalCorrectTiles += result.correctTiles;
-  next.totalTiles += result.totalTiles;
-
   if (typeof result.timeSeconds === 'number') {
     next.totalTimeSeconds += result.timeSeconds;
     next.gamesWithTime += 1;
@@ -199,10 +193,6 @@ export function getComputedStats(stats) {
     ? Math.round((stats.wins / stats.played) * 100)
     : 0;
 
-  const averageTilePercentage = stats.totalTiles
-    ? Math.round((stats.totalCorrectTiles / stats.totalTiles) * 100)
-    : 0;
-
   const averageGameTimeSeconds = stats.gamesWithTime
     ? Math.round(stats.totalTimeSeconds / stats.gamesWithTime)
     : 0;
@@ -226,7 +216,6 @@ export function getComputedStats(stats) {
     currentStreakHintsUsed: computedStreakHintsUsed,
 
     winPercentage,
-    averageTilePercentage,
     averageGameTimeSeconds,
     currentStreakAverageTimeSeconds,
   };

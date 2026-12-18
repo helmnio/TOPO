@@ -6,30 +6,6 @@ export function formatShareDate(date = new Date()) {
   });
 }
 
-export function getFailShareGrid(correctTiles, totalTiles = 25) {
-  const percent = totalTiles > 0
-    ? correctTiles / totalTiles
-    : 0;
-
-  if (percent >= 1) {
-    return '🟩🟩\n🟩🟩';
-  }
-
-  if (percent >= 0.75) {
-    return '🟥🟩\n🟩🟩';
-  }
-
-  if (percent >= 0.5) {
-    return '🟥🟥\n🟩🟩';
-  }
-
-  if (percent >= 0.25) {
-    return '🟥🟥\n🟥🟩';
-  }
-
-  return '🟥🟥\n🟥🟥';
-}
-
 export function getWinShareText({
   date = new Date(),
   time,
@@ -47,15 +23,14 @@ Avg: ${averageTime}`;
 
 export function getFailShareText({
   date = new Date(),
-  correctTiles,
-  totalTiles = 25,
   streakLost,
   averageTime,
 }) {
   return `TOPO Daily ${formatShareDate(date)}
-${getFailShareGrid(correctTiles, totalTiles)}
+🟥🟥
+🟥🟥
 
-${correctTiles}/${totalTiles} mapped
+Not solved
 Streak lost: ${streakLost}
 Avg: ${averageTime}`;
 }

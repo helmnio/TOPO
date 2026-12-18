@@ -10,8 +10,6 @@ function result(dateKey, isWin = true, hintsUsed = 0) {
   return {
     dateKey,
     isWin,
-    correctTiles: isWin ? 25 : 17,
-    totalTiles: 25,
     timeSeconds: 120,
     hintsUsed,
   };
