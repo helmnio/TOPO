@@ -1433,20 +1433,19 @@
       0 0 10px var(--paper-hi);
   }
 
-  /* the subtitle under a hero title, inspired by 1930s adventure serials: wide,
-     squared capitals in antique gold. Section titles
-     keep the engraved lettering. */
+  /* the subtitle under a hero title: small caps in antique gold, in the same
+     lettering as the rest of the site */
   .hero-title::after {
     content: 'The daily map puzzle';
     display: block;
     margin-top: 6px;
-    font-family: 'Orbitron', 'Eurostile', 'Arial Black', sans-serif;
-    font-weight: 800;
-    font-style: italic;
-    font-size: 16px;
+    font-family: var(--font-caps);
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
     line-height: 1.2;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
+    text-transform: none;
     color: #8a6208; /* antique gold */
     text-shadow: none;
     -webkit-text-stroke: 0;
